@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>I'm sorry</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Playfair+Display:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --plum:#2c1b2e;
+    --plum-deep:#1f1220;
+    --paper:#f6ede0;
+    --paper-shadow:#e6d8c2;
+    --blush:#d99aa6;
+    --blush-deep:#b76b7c;
+    --gold:#c8a25a;
+    --gold-deep:#9c7a3a;
+    --ink:#3a2a2f;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0;
+    min-height:100vh;
+    background:
+      radial-gradient(ellipse at 20% 0%, #3a2439 0%, transparent 55%),
+      radial-gradient(ellipse at 85% 100%, #241628 0%, transparent 55%),
+      var(--plum);
+    font-family:'Cormorant Garamond', serif;
+    color:var(--paper);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:40px 20px;
+    overflow-x:hidden;
+  }
+  .stage{
+    width:100%;
+    max-width:560px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    text-align:center;
+  }
+
+  /* -------- floating petals -------- */
+  .petal{
+    position:fixed;
+    top:-40px;
+    width:14px;
+    height:14px;
+    background:var(--blush);
+    border-radius:0 60% 0 60%;
+    opacity:.55;
+    animation:fall linear infinite;
+    pointer-events:none;
+    z-index:0;
+  }
+  @keyframes fall{
+    to{ transform:translateY(110vh) rotate(300deg); }
+  }
+
+  /* -------- intro -------- */
+  .eyebrow{
+    letter-spacing:.35em;
+    text-transform:uppercase;
+    font-family:'Playfair Display', serif;
+    font-size:12px;
+    color:var(--blush);
+    margin-bottom:14px;
+  }
+  h1.title{
+    font-family:'Playfair Display', serif;
+    font-style:italic;
+    font-weight:500;
+    font-size:clamp(28px,6vw,40px);
+    margin:0 0 10px;
+    color:var(--paper);
+  }
+  .sub{
+    font-size:18px;
+    color:#d9c9d6;
+    margin:0 0 34px;
+    max-width:380px;
+  }
+
+  /* -------- form card -------- */
+  .form-wrap{
+    width:100%;
+    max-width:380px;
+    z-index:1;
+  }
+  label.field-label{
+    display:block;
+    text-align:left;
+    font-family:'Playfair Display', serif;
+    font-size:13px;
+    letter-spacing:.08em;
+    color:var(--blush);
+    margin-bottom:8px;
+  }
+  input#girlName{
+    width:100%;
+    padding:14px 16px;
+    font-family:'Cormorant Garamond', serif;
+    font-size:20px;
+    color:var(--ink);
+    background:var(--paper);
+    border:1px solid var(--gold-deep);
+    border-radius:2px;
+    outline:none;
+    box-shadow:0 10px 25px rgba(0,0,0,.25);
+  }
+  input#girlName::placeholder{ color:#9a8a80; }
+  input#girlName:focus{ border-color:var(--blush-deep); }
+
+  button#sealBtn{
+    margin-top:20px;
+    padding:13px 34px;
+    background:transparent;
+    border:1px solid var(--gold);
+    color:var(--gold);
+    font-family:'Playfair Display', serif;
+    font-style:italic;
+    font-size:16px;
+    letter-spacing:.03em;
+    border-radius:999px;
+    cursor:pointer;
+    transition:all .25s ease;
+  }
+  button#sealBtn:hover{ background:var(--gold); color:var(--plum-deep); }
+  button#sealBtn:disabled{ opacity:.4; cursor:not-allowed; }
+  #errMsg{
+    color:var(--blush);
+    font-size:14px;
+    height:18px;
+    margin-top:10px;
+  }
+
+  /* -------- envelope -------- */
+  .envelope-scene{
+    display:none;
+    width:100%;
+    max-width:400px;
+    z-index:1;
+  }
+  .envelope-scene.active{ display:block; }
+
+  .envelope{
+    position:relative;
+    width:100%;
+    aspect-ratio:16/10.5;
+    margin:10px auto 26px;
+    cursor:pointer;
+    perspective:1400px;
+  }
+  .env-body{
+    position:absolute; inset:0;
+    background:var(--paper);
+    border-radius:4px;
+    box-shadow:0 18px 40px rgba(0,0,0,.35);
+    overflow:hidden;
+  }
+  .env-shade{
+    position:absolute; inset:0;
+    background:linear-gradient(135deg, transparent 40%, rgba(0,0,0,.06) 100%);
+  }
+  .env-flap-left, .env-flap-right{
+    position:absolute; top:0; bottom:0; width:50%;
+    background:var(--paper-shadow);
+    clip-path:polygon(0 0,100% 50%,0 100%);
+  }
+  .env-flap-left{ left:0; }
+  .env-flap-right{ right:0; transform:scaleX(-1); }
+
+  .env-top-flap{
+    position:absolute;
+    top:0; left:0; right:0;
+    height:58%;
+    background:var(--paper);
+    clip-path:polygon(0 0,100% 0,50% 78%);
+    transform-origin:top center;
+    transition:transform .8s cubic-bezier(.62,.02,.4,1);
+    box-shadow:0 2px 6px rgba(0,0,0,.15);
+    z-index:5;
+  }
+  .envelope.open .env-top-flap{ transform:rotateX(180deg); }
+
+  .seal{
+    position:absolute;
+    left:50%; top:38%;
+    transform:translate(-50%,-50%);
+    width:56px; height:56px;
+    border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #d9b46f, var(--gold-deep) 70%);
+    box-shadow:0 4px 10px rgba(0,0,0,.35), inset 0 0 0 2px rgba(255,255,255,.15);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Playfair Display', serif;
+    font-style:italic;
+    color:#3a2a10;
+    font-size:22px;
+    z-index:6;
+    transition:opacity .3s ease .25s, transform .3s ease .25s;
+  }
+  .envelope.open .seal{ opacity:0; transform:translate(-50%,-50%) scale(.5); }
+
+  .letter{
+    position:absolute;
+    left:6%; right:6%;
+    bottom:6%;
+    height:0%;
+    background:var(--paper);
+    border:1px solid #dfcfb8;
+    border-radius:2px;
+    box-shadow:0 -6px 16px rgba(0,0,0,.15);
+    overflow:hidden;
+    z-index:3;
+    transition:height .9s cubic-bezier(.2,.7,.2,1) .3s, transform .9s cubic-bezier(.2,.7,.2,1) .3s;
+  }
+  .envelope.open .letter{ height:88%; transform:translateY(-14%); }
+
+  .hint{
+    font-size:13px;
+    color:#d9c9d6;
+    letter-spacing:.05em;
+    margin-top:4px;
+  }
+
+  /* -------- full letter page -------- */
+  .letter-page{
+    display:none;
+    width:100%;
+    max-width:520px;
+    background:var(--paper);
+    color:var(--ink);
+    border-radius:4px;
+    padding:48px 42px 40px;
+    box-shadow:0 25px 60px rgba(0,0,0,.4);
+    text-align:left;
+    position:relative;
+    z-index:1;
+  }
+  .letter-page.active{ display:block; animation:riseIn .7s ease both; }
+  @keyframes riseIn{
+    from{ opacity:0; transform:translateY(24px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+  .letter-page::before{
+    content:"";
+    position:absolute; left:0; top:0; bottom:0; width:6px;
+    background:linear-gradient(var(--blush-deep), var(--gold));
+  }
+  .letter-head{
+    font-family:'Playfair Display', serif;
+    font-style:italic;
+    font-size:15px;
+    color:var(--blush-deep);
+    margin:0 0 26px;
+  }
+  .letter-body p{
+    font-size:20px;
+    line-height:1.65;
+    margin:0 0 18px;
+  }
+  .letter-body .name-hl{
+    font-family:'Caveat', cursive;
+    font-weight:700;
+    font-size:1.25em;
+    color:var(--blush-deep);
+  }
+  .signoff{
+    margin-top:30px;
+    font-family:'Caveat', cursive;
+    font-size:30px;
+    color:var(--ink);
+  }
+  .letter-actions{
+    margin-top:34px;
+    display:flex;
+    gap:14px;
+    justify-content:flex-end;
+  }
+  .letter-actions button{
+    font-family:'Cormorant Garamond', serif;
+    font-size:15px;
+    padding:9px 20px;
+    border-radius:999px;
+    cursor:pointer;
+    background:transparent;
+    border:1px solid var(--gold-deep);
+    color:var(--gold-deep);
+  }
+  .letter-actions button:hover{ background:var(--gold-deep); color:var(--paper); }
+
+  .fade-hidden{ opacity:0; pointer-events:none; height:0; overflow:hidden; margin:0; padding:0; }
+
+  @media (max-width:480px){
+    .letter-page{ padding:34px 24px 30px; }
+    .letter-body p{ font-size:18px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+
+  <div id="introBlock">
+    <div class="eyebrow">a small letter</div>
+    <h1 class="title">I owe someone an apology</h1>
+
+
+    <div class="form-wrap">
+      <label class="field-label" for="girlName">Her name</label>
+      <input id="girlName" type="text" placeholder="e.g. Meera" maxlength="30" autocomplete="off">
+      <div id="errMsg"></div>
+      <button id="sealBtn" type="button">Seal the letter</button>
+    </div>
+  </div>
+
+  <div class="envelope-scene" id="envelopeScene">
+    <div class="envelope" id="envelope">
+      <div class="env-body">
+        <div class="env-flap-left"></div>
+        <div class="env-flap-right"></div>
+        <div class="env-shade"></div>
+      </div>
+      <div class="letter"></div>
+      <div class="env-top-flap"></div>
+      <div class="seal">S</div>
+    </div>
+    <p class="hint" id="envHint">tap the envelope to open it</p>
+  </div>
+
+  <div class="letter-page" id="letterPage">
+    <p class="letter-head" id="letterHeadTo">To <span id="nameTo"></span>,</p>
+    <div class="letter-body" id="letterBody"></div>
+    <p class="signoff">— with all my sorry</p>
+    <div class="letter-actions">
+      <button id="rewriteBtn" type="button">Write another</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  const introBlock = document.getElementById('introBlock');
+  const nameInput = document.getElementById('girlName');
+  const sealBtn = document.getElementById('sealBtn');
+  const errMsg = document.getElementById('errMsg');
+  const envelopeScene = document.getElementById('envelopeScene');
+  const envelope = document.getElementById('envelope');
+  const envHint = document.getElementById('envHint');
+  const letterPage = document.getElementById('letterPage');
+  const nameTo = document.getElementById('nameTo');
+  const letterBody = document.getElementById('letterBody');
+  const rewriteBtn = document.getElementById('rewriteBtn');
+  const sealMark = document.querySelector('.seal');
+
+  let currentName = '';
+
+  function buildLetter(name){
+    const short = name.trim();
+    const lines = [
+      `I'm sorry, <span class="name-hl">${short}</span>. I know I didn't reply all day, and that wasn't fair to you.`,
+      `I get why you're upset — I should've just texted back, even a quick one. Please don't be mad, I'll be better about this.`
+    ];
+    letterBody.innerHTML = lines.map(l => `<p>${l}</p>`).join('');
+    nameTo.textContent = short;
+    sealMark.textContent = short.charAt(0).toUpperCase() || 'S';
+  }
+
+  sealBtn.addEventListener('click', () => {
+    const val = nameInput.value.trim();
+    if(!val){
+      errMsg.textContent = "Enter her name first.";
+      nameInput.focus();
+      return;
+    }
+    errMsg.textContent = '';
+    currentName = val;
+    buildLetter(currentName);
+
+    introBlock.style.display = 'none';
+    envelopeScene.classList.add('active');
+  });
+
+  nameInput.addEventListener('keydown', (e) => {
+    if(e.key === 'Enter') sealBtn.click();
+  });
+
+  envelope.addEventListener('click', () => {
+    if(envelope.classList.contains('open')) return;
+    envelope.classList.add('open');
+    envHint.textContent = 'opening...';
+    setTimeout(() => {
+      envelopeScene.classList.remove('active');
+      letterPage.classList.add('active');
+    }, 1350);
+  });
+
+  rewriteBtn.addEventListener('click', () => {
+    letterPage.classList.remove('active');
+    envelope.classList.remove('open');
+    envHint.textContent = 'tap the envelope to open it';
+    nameInput.value = '';
+    introBlock.style.display = 'block';
+  });
+
+  // ambient falling petals
+  const petalCount = 14;
+  for(let i=0;i<petalCount;i++){
+    const p = document.createElement('div');
+    p.className = 'petal';
+    p.style.left = Math.random()*100 + 'vw';
+    p.style.animationDuration = (9 + Math.random()*8) + 's';
+    p.style.animationDelay = (Math.random()*10) + 's';
+    p.style.opacity = 0.3 + Math.random()*0.35;
+    p.style.width = p.style.height = (8 + Math.random()*8) + 'px';
+    document.body.appendChild(p);
+  }
+})();
+</script>
+
+</body>
+</html>
