@@ -362,8 +362,8 @@
   function buildLetter(name){
     const short = name.trim();
     const lines = [
-      `I'm sorry, <span class="name-hl">${short}</span>. I know I didn't reply all day, and that wasn't fair to you.`,
-      `I get why you're upset — I should've just texted back, even a quick one. Please don't be mad, I'll be better about this.`
+      `I'm sorry, <span class="name-hl">${short}</span>. I know I said you 'shut up',and that wasn't fair to you.`,
+      `I get why you're upset — I should've just not said it,. Please don't be mad, I'll be better about this.`
     ];
     letterBody.innerHTML = lines.map(l => `<p>${l}</p>`).join('');
     nameTo.textContent = short;
